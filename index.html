@@ -1,0 +1,181 @@
+
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Тест — ДК тарихы (50 сұрақ)</title>
+  <style>
+    body{font-family:Arial,sans-serif;background:#0f1724;color:#fff;margin:0;padding:20px}
+    .container{max-width:900px;margin:auto}
+    h1{text-align:center;color:#60a5fa}
+    .card{background:#1e293b;padding:20px;border-radius:12px;box-shadow:0 0 12px rgba(0,0,0,0.5)}
+    .question{font-size:18px;margin-bottom:12px}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .option{background:#334155;padding:10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+    .option:hover{border-color:#60a5fa}
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+    button{padding:8px 14px;border:none;border-radius:8px;background:#60a5fa;color:#000;font-weight:bold;cursor:pointer}
+    button:hover{background:#3b82f6;color:#fff}
+    .progress{height:8px;background:#334155;border-radius:6px;overflow:hidden;flex:1;margin:0 12px}
+    .progress>i{display:block;height:100%;background:#60a5fa;width:0%}
+    .result{margin-top:14px;padding:12px;background:#334155;border-radius:8px;display:none;text-align:center}
+    .register{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+    .register input{padding:10px;border-radius:8px;border:none;font-size:16px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Тест — Дербес компьютер тарихы (50 сұрақ)</h1>
+
+    <!-- Тіркелу бөлімі -->
+    <div id="registerForm" class="card">
+      <h2 style="color:#60a5fa;text-align:center">Тіркелу</h2>
+      <div class="register">
+        <input type="text" id="fio" placeholder="Атыңыз және тегіңіз" />
+        <input type="text" id="group" placeholder="Тобыңыз (мысалы, ИС-23)" />
+        <button id="startBtn">Бастау</button>
+      </div>
+    </div>
+
+    <!-- Тест бөлімі -->
+    <div id="testCard" class="card hidden">
+      <div class="question" id="question">Жүктелуде...</div>
+      <div class="options" id="options"></div>
+      <div class="footer">
+        <button id="prevBtn">Артқа</button>
+        <div class="progress"><i id="progressBar"></i></div>
+        <button id="nextBtn">Келесі</button>
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Сұрақтар массиві ---
+    const questions = [
+      {q:"Altair 8800 (1975) дербес компьютерін кім жасаған?",options:["Билл Гейтс","Пол Аллен","Эд Робертс","Стив Джобс"],a:2},
+      {q:"Intel қай микропроцессоры алғашқы дербес компьютерлердің негізі болды?",options:["Intel 4004","Intel 8080","Motorola 68000","Zilog Z80"],a:1},
+      {q:"Apple I қай жылы шықты?",options:["1974","1976","1978","1980"],a:1},
+      {q:"1981 жылы шыққан алғашқы IBM дербес компьютері қалай аталды?",options:["IBM PC XT","IBM PC","IBM PS/2","IBM System/23"],a:1},
+      {q:"Алғашқы IBM PC-ге арналған операциялық жүйені Microsoft қалай атады?",options:["MS-DOS","Windows 1.0","CP/M","UNIX"],a:0},
+      {q:"Microsoft компаниясын кім құрды?",options:["Стив Возняк","Билл Гейтс","Питер Тиль","Ларри Пейдж"],a:1},
+      {q:"Commodore компаниясының қай компьютері 1980-жылдары ең танымал болды?",options:["Commodore 64","Amiga 500","PET 2001","VIC-20"],a:0},
+      {q:"Sinclair компаниясының Ұлыбританияда танымал болған компьютер сериясы қалай аталады?",options:["ZX Spectrum","BBC Micro","Amstrad CPC","Oric-1"],a:0},
+      {q:"1984 жылы Macintosh-ты қай компания шығарды?",options:["IBM","Apple","Microsoft","Compaq"],a:1},
+      {q:"Xerox PARC жасаған алғашқы графикалық интерфейс қалай аталды?",options:["Windows","GEM","Alto GUI","X11"],a:2},
+      {q:"Дербес компьютердің қысқартылған атауы?",options:["PC","CPU","RAM","ROM"],a:0},
+      {q:"Windows 95 қай жылы шықты?",options:["1992","1995","1998","2000"],a:1},
+      {q:"Бірінші компьютерлік тышқанды кім ойлап тапқан?",options:["Стив Джобс","Дуглас Энгельбарт","Билл Гейтс","Чарльз Бэббидж"],a:1},
+      {q:"Apple II моделі қай жылы шықты?",options:["1976","1977","1979","1981"],a:1},
+      {q:"MS-DOS операциялық жүйесі қандай интерфейспен жұмыс істейді?",options:["Мәтіндік","Графикалық","Дыбыстық","3D интерфейс"],a:0},
+      {q:"IBM PC алғашқы моделі қандай процессормен жұмыс істеді?",options:["Intel 8088","Intel 80286","Intel 386","Motorola 68000"],a:0},
+      {q:"Pentium процессоры қай жылы шықты?",options:["1991","1993","1995","1997"],a:1},
+      {q:"Бірінші лазерлік принтер қай компания шығарды?",options:["HP","Canon","Epson","Lexmark"],a:0},
+      {q:"Интернет алғаш рет қай онжылдықта пайда болды?",options:["1950","1960","1970","1980"],a:1},
+      {q:"Apple Lisa не нәрсесімен ерекшеленді?",options:["Графикалық интерфейсі болды","Лазерлік баспа енгізілді","Желімен жұмыс істеді","Толық мәтіндік ОС болды"],a:0},
+      {q:"Компьютер жадысын өлшеу бірлігі?",options:["Бит","Байт","Герц","Пиксель"],a:1},
+      {q:"Бірінші ноутбуктер қай жылдары пайда болды?",options:["1970-жылдар","1980-жылдар","1990-жылдар","2000-жылдар"],a:1},
+      {q:"IBM компаниясы қай жылы құрылған?",options:["1911","1925","1936","1945"],a:0},
+      {q:"Intel компаниясы қай жылы құрылды?",options:["1965","1968","1970","1972"],a:1},
+      {q:"Bill Gates пен Paul Allen алғаш қандай тілде бағдарламалаған?",options:["BASIC","C","Pascal","Assembly"],a:0},
+      {q:"Macintosh алғашқы моделінде қандай процессор болды?",options:["Motorola 68000","Intel 8086","Intel 286","Zilog Z80"],a:0},
+      {q:"IBM PC DOS жүйесін кім әзірледі?",options:["Microsoft","IBM","Apple","Novell"],a:0},
+      {q:"Windows XP қай жылы шықты?",options:["1998","2000","2001","2003"],a:2},
+      {q:"Windows Vista қай жылы шықты?",options:["2005","2006","2007","2008"],a:2},
+      {q:"Windows 7 қай жылы шықты?",options:["2007","2008","2009","2010"],a:2},
+      {q:"Linux жүйесін кім жасады?",options:["Ричард Столлман","Линус Торвальдс","Стив Возняк","Гвидо ван Россум"],a:1},
+      {q:"Операциялық жүйе не істейді?",options:["Құрылғыларды басқарады","Бейнелер салады","Қағаз шығарады","Тек мәтінді сақтайды"],a:0},
+      {q:"Қатты диск не үшін керек?",options:["Ақпаратты ұзақ сақтау","Жылдам есептеу","Желіге қосылу","Экранды көрсету"],a:0},
+      {q:"BIOS не істейді?",options:["Компьютерді іске қосады","Дыбысты шығарады","Желі параметрлерін орнатады","Бағдарлама жазады"],a:0},
+      {q:"RAM қандай жады түрі?",options:["Тұрақсыз","Тұрақты","Сыртқы","Магниттік"],a:0},
+      {q:"ROM қандай жады түрі?",options:["Тұрақсыз","Тұрақты","Магниттік","Бұлттық"],a:1},
+      {q:"Микропроцессор неден тұрады?",options:["ALU және CU","Диск пен монитор","Принтер мен модем","Тышқан мен пернетақта"],a:0},
+      {q:"DOS сөзінің толық ашылуы?",options:["Disk Operating System","Data Operation Software","Direct OS","Device Open System"],a:0},
+      {q:"UNIX жүйесі алғаш қайда жасалды?",options:["Bell Labs","Microsoft","Apple","IBM"],a:0},
+      {q:"Windows 10 қай жылы шықты?",options:["2014","2015","2016","2017"],a:1},
+      {q:"Қазіргі компьютерлердің басты компоненті?",options:["Микропроцессор","Дискета","Магнитофон","Принтер"],a:0},
+      {q:"Бірінші электронды компьютер ENIAC қай жылы жасалды?",options:["1941","1943","1945","1946"],a:3},
+      {q:"ENIAC қандай мақсатта жасалды?",options:["Әскери есептер","Ғарыш","Ойын","Медицина"],a:0},
+      {q:"Бірінші транзистор қай жылы жасалды?",options:["1947","1950","1955","1960"],a:0},
+      {q:"Intel 4004 неше биттік процессор?",options:["4 бит","8 бит","16 бит","32 бит"],a:0},
+      {q:"Windows 11 қай жылы шықты?",options:["2020","2021","2022","2023"],a:1},
+      {q:"Компьютер экранындағы сурет нүктесі қалай аталады?",options:["Пиксель","Бит","Байт","Файл"],a:0},
+      {q:"Графикалық интерфейстің негізгі элементі?",options:["Терезе","Құжат","Желі","Баспа"],a:0},
+      {q:"Стив Джобс пен Стив Возняк қандай компанияны құрды?",options:["Apple","Microsoft","HP","Intel"],a:0},
+      {q:"IBM PC алғашқы бағасы шамамен қанша болды?",options:["500$","1565$","3000$","10000$"],a:1},
+      {q:"WWW (Интернет) қай жылы пайда болды?",options:["1989","1990","1991","1993"],a:2}
+    ];
+
+    let current = 0, correct = 0;
+    let studentName = "", studentGroup = "";
+    const qElem = document.getElementById("question");
+    const optElem = document.getElementById("options");
+    const resElem = document.getElementById("result");
+    const progBar = document.getElementById("progressBar");
+
+    // --- Форма тіркеу ---
+    document.getElementById("startBtn").onclick = () => {
+      const name = document.getElementById("fio").value.trim();
+      const group = document.getElementById("group").value.trim();
+      if(!name || !group){
+        alert("ФИО және топты толтырыңыз!");
+        return;
+      }
+      studentName = name;
+      studentGroup = group;
+      document.getElementById("registerForm").classList.add("hidden");
+      document.getElementById("testCard").classList.remove("hidden");
+      loadQuestion();
+    };
+
+    function loadQuestion(){
+      if(current >= questions.length){
+        showFinalResult();
+        return;
+      }
+      const q = questions[current];
+      qElem.textContent = (current+1)+". "+q.q;
+      optElem.innerHTML = "";
+      q.options.forEach((opt,i)=>{
+        const div=document.createElement("div");
+        div.className="option";
+        div.textContent=opt;
+        div.onclick=()=>checkAnswer(i);
+        optElem.appendChild(div);
+      });
+      progBar.style.width=((current)/questions.length*100)+"%";
+      resElem.style.display="none";
+    }
+
+    function checkAnswer(i){
+      if(i===questions[current].a){
+        correct++;
+        resElem.textContent="✅ Дұрыс!";
+      }else{
+        resElem.textContent="❌ Қате!";
+      }
+      resElem.style.display="block";
+    }
+
+    function showFinalResult(){
+      qElem.textContent="Тест аяқталды!";
+      optElem.innerHTML="";
+      const percent=Math.round((correct/questions.length)*100);
+      resElem.innerHTML=`<b>${studentName} (${studentGroup})</b><br><br>
+      Сіз ${questions.length}-нің ${correct}-іне дұрыс жауап бердіңіз.<br>
+      Нәтиже: <b>${percent}%</b>`;
+      resElem.style.display="block";
+      document.querySelector(".footer").style.display="none";
+    }
+
+    document.getElementById("nextBtn").onclick=()=>{
+      if(current<questions.length){current++;loadQuestion();}
+    };
+    document.getElementById("prevBtn").onclick=()=>{
+      if(current>0){current--;loadQuestion();}
+    };
+  </script>
+</body>
+</html>
